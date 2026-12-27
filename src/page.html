@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dropframe Lab · Where will the parcel land?</title>
+<meta name="description" content="Place a buoy, fly the drop, then switch from the shore to the plane. Three short, offline experiments in horizontal motion.">
+<meta name="theme-color" content="#f6f4ea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23103640'/%3E%3Cpath fill='%23ff7845' d='M6 22L57 9 23 54 22 33z'/%3E%3Cpath fill='%23fff2d6' d='M22 33L57 9 32 38 23 54z'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+ <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4C10 0 15 8 20 4V15C15 19 10 11 5 15"/></symbol>
+ <symbol id="i-notes" viewBox="0 0 24 24"><path d="M5 3H19Q21 3 21 5V19Q21 21 19 21H5ZM9 3V21M13 8H17M13 12H16M3 7H6M3 12H6M3 17H6"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9.3 9A2.8 2.8 0 0 1 14.8 9C14.8 11.6 12 11 12 13.5M12 17V17.1"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12H21M14 5L21 12L14 19"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3V17M6 11L12 17L18 11M5 21H19"/></symbol>
+ <symbol id="i-water" viewBox="0 0 24 24"><path d="M2 17Q4.5 13 7 17T12 17T17 17T22 17M2 21Q4.5 17 7 21T12 21T17 21T22 21M6 14L10 4H14L18 14M8 9H16"/></symbol>
+ <symbol id="i-plane" viewBox="0 0 24 24"><path d="M2 11L3 7L5 7L7 10L11 10L9 4H12L16 10H20Q24 12 20 14H16L12 20H9L11 14H5Z"/></symbol>
+ <symbol id="i-again" viewBox="0 0 24 24"><path d="M3.5 11A8.5 8.5 0 1 1 5 17M3.5 4V11H10"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4L20 12L6 20Z" fill="currentColor"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="4"/></symbol>
+ <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 12H21M7 8L3 12L7 16M17 8L21 12L17 16"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 13L9 18L20 6" stroke-width="3"/></symbol>
+</svg>
+<header><div class="wrap mast">
+ <div class="brand"><svg viewBox="0 0 46 40" width="45" height="40" aria-hidden="true"><path d="M1 12L44 1L15 39L14 22Z" fill="#e05229"/><path d="M14 22L44 1L23 25L15 39Z" fill="#153d48"/><path d="M23 25L44 1L38 33Z" fill="#f57b4a"/></svg>Dropframe<span>Lab</span></div>
+ <div class="utility">
+  <button class="tool" id="lang" aria-label="Switch to Chinese">中文</button>
+  <button class="tool" id="guide"><svg class="icon"><use href="#i-help"/></svg><span data-copy="guide"></span></button>
+  <button class="tool" id="log"><svg class="icon"><use href="#i-notes"/></svg><span data-copy="notes"></span><b id="count">0</b></button>
+ </div>
+</div></header>
+<main class="wrap">
+ <nav id="missions" aria-label="Experiments"></nav>
+ <div class="heading">
+  <div><h1 id="question"></h1><p id="prompt"></p></div>
+  <div id="givens" aria-label="Initial conditions"></div>
+ </div>
+ <section class="board">
+  <div id="scene">
+   <svg id="stage" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pictureText" viewBox="0 0 1200 442">
+    <title id="pictureText"></title><!--ART-->
+   </svg>
+  </div>
+  <div id="flightData" hidden>
+   <div id="camera" class="seg" hidden>
+    <button id="ground"><svg class="icon"><use href="#i-water"/></svg><span data-copy="shore"></span></button>
+    <button id="follow"><svg class="icon"><use href="#i-plane"/></svg><span data-copy="plane"></span></button>
+   </div>
+   <div id="readings"><span id="planeX"></span><span id="boxX"></span><span id="thirdX"></span></div>
+  </div>
+  <div class="deck" id="setup">
+   <div class="selector">
+    <div><label id="guessLabel" for="guess"></label><output id="guessOutput" class="number" for="guess"></output></div>
+    <div class="slider"><button id="minus" class="step">−</button><input id="guess" type="range" min="-10" max="110" step="1" value="30"><button id="plus" class="step">+</button></div>
+   </div>
+   <div class="confidence">
+    <div class="label" data-copy="confidence"></div>
+    <div class="seg" id="confidence"></div>
+   </div>
+   <button class="action" id="drop"><span data-copy="release"></span><svg class="icon"><use href="#i-down"/></svg></button>
+  </div>
+  <div class="deck" id="transport" hidden>
+   <div class="playback">
+    <button id="toggle"></button>
+    <label for="timeline" class="sr" data-copy="time"></label>
+    <input id="timeline" type="range" min="0" max="300" step="1" value="0">
+    <output id="clock" for="timeline" class="number"></output>
+    <button id="slow" class="tool number" aria-pressed="false">1×</button>
+   </div>
+   <div id="nextSteps"><button class="secondary" id="retry"><svg class="icon"><use href="#i-again"/></svg><span data-copy="retry"></span></button>
+    <button class="action" id="next"><span></span><svg class="icon"><use href="#i-arrow"/></svg></button>
+   </div>
+  </div>
+ </section>
+ <div class="under">
+  <span id="hint"></span><span id="frameNotice" hidden></span><span id="model" data-copy="model"></span>
+ </div>
+ <section id="outcome" hidden>
+  <div id="feedback" aria-live="polite"></div>
+  <div class="math" id="math"></div>
+ </section>
+ <section id="reasoning" hidden></section>
+ <p class="sr" id="announce" role="status"></p>
+</main>
+<dialog id="dialog" aria-labelledby="title"><div class="modalTop"><h2 id="title"></h2><button class="tool" id="close"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="dialogContent"></div></dialog>
+<script>/*PHYSICS*/</script>
+<script>/*SCENE*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
